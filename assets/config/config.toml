@@ -1,0 +1,165 @@
+# cyst configuration (`config.toml`)
+# Reference: https://github.com/Squirreljetpack/cyst
+
+[units]
+# "all" | "system" | "user"
+default_scope = "all"
+default_types = ["service", "timer", "socket", "path", "mount"]
+trim_extension = true
+show_templates = false
+show_not_found = false
+# "kind" | "state" | "alpha" | "scope"
+default_sort = "kind"
+auto_daemon_reload = true
+verify_after_edit = true
+
+[auth]
+# "auto" | "polkit" | "sudo" | "none"
+mode = "auto"
+escalate_cmd = ["sudo"]
+# "never" | "ask" | "auto"
+remote_escalate = "ask"
+confirm_destructive = true
+
+[logs]
+# 0 = unlimited
+initial_lines = 0
+# "newest" | "oldest" | "follow"
+order = "newest"
+# "all" | "current"
+default_boot = "all"
+# "all" | "warning" | "err"
+default_priority = "all"
+# "systemd" (SYSTEMD_COLORS=1) | "none" (SYSTEMD_COLORS=0)
+color_level = "systemd"
+
+[ui]
+# "status" | "logs" | "deps" | "props" | "unit"
+default_preview = "status"
+# "full" | "compact" | "hidden"
+footer_mode = "full"
+# "column" | "color"
+state_display = "column"
+refresh_interval_secs = 10
+use_dbus_signals = true
+
+[pager]
+# Start in follow mode: auto-scroll as new output arrives.
+follow = false
+# Wrap long lines. When false, long lines scroll horizontally.
+wrap = true
+line_numbers = false
+# Queries without uppercase match case-insensitively.
+smart_case = true
+# Copy the mouse selection on release instead of waiting for `y`.
+copy_on_select = false
+mouse_horizontal_scroll = true
+
+[aliases]
+up = ["enable", "--now"]
+down = ["disable", "--now"]
+ban = ["mask", "--now"]
+unban = ["unmask", "--now"]
+s = ["status"]
+r = ["restart"]
+c = ["cat"]
+ed = ["edit"]
+dr = ["daemon-reload"]
+ls = ["list-units"]
+timers = ["list-timers"]
+failed = ["list-units", "--state=failed"]
+f = ["logs", "--follow"]
+l = ["logs"]
+lk = ["logs", "--kernel"]
+err = ["logs", "--all", "--priority", "err", "--boot"]
+
+[styles]
+# StyleSetting fields (fg, bg, modifier) may be overridden per entry.
+remote_border = { fg = "LightMagenta" }
+
+[styles.states]
+active = { fg = "Green" }
+active_exited = { fg = "Green", modifier = "DIM" }
+activating = { fg = "Cyan" }
+deactivating = { fg = "Yellow" }
+reloading = { fg = "Yellow" }
+failed = { fg = "Red", modifier = "BOLD" }
+inactive_enabled = {}
+inactive_disabled = { fg = "DarkGray" }
+masked = { fg = "Magenta", modifier = "DIM" }
+not_found = { fg = "Yellow" }
+error = { fg = "Red" }
+
+[styles.scopes]
+system = { fg = "Yellow" }
+user = { fg = "Blue" }
+
+[styles.kinds]
+service = { fg = "Green", modifier = "DIM" }
+timer = { fg = "Cyan", modifier = "DIM" }
+socket = { fg = "Blue", modifier = "DIM" }
+path = { fg = "Magenta", modifier = "DIM" }
+mount = { fg = "Yellow", modifier = "DIM" }
+automount = { fg = "LightYellow", modifier = "DIM" }
+target = { fg = "LightBlue", modifier = "DIM" }
+slice = { fg = "LightMagenta", modifier = "DIM" }
+scope = { fg = "LightCyan", modifier = "DIM" }
+device = { fg = "Gray", modifier = "DIM" }
+swap = { fg = "LightRed", modifier = "DIM" }
+other = { fg = "Gray", modifier = "DIM" }
+
+[styles.columns]
+description = { fg = "DarkGray" }
+reload_badge = { fg = "Yellow" }
+missing_state = { fg = "DarkGray" }
+
+[styles.status]
+scope_all = { fg = "White" }
+scope_system = { fg = "Yellow" }
+scope_user = { fg = "Blue" }
+failed = { fg = "Red" }
+preview = { fg = "Cyan" }
+toast = { fg = "Yellow" }
+count = { fg = "Green" }
+selection = { fg = "Yellow" }
+
+[styles.footer]
+label = { fg = "Gray" }
+muted = { fg = "Gray", modifier = "DIM" }
+reload = { fg = "Yellow" }
+failed = { fg = "Red" }
+
+[styles.toast]
+normal = { fg = "DarkGray", modifier = "ITALIC" }
+info = { fg = "Cyan" }
+success = { fg = "Green" }
+warning = { fg = "Yellow" }
+error = { fg = "Red", modifier = "BOLD" }
+host = { fg = "Blue" }
+
+[styles.preview]
+banner = { fg = "Magenta", modifier = "BOLD" }
+error = { fg = "Red" }
+muted = { fg = "DarkGray" }
+heading = { fg = "Cyan", modifier = "BOLD" }
+dep_prefix = { fg = "DarkGray" }
+
+[styles.ini]
+section = { fg = "Cyan", modifier = "BOLD" }
+key = { fg = "Blue" }
+value = { fg = "Green" }
+comment = { fg = "DarkGray", modifier = "ITALIC" }
+path = { fg = "Yellow" }
+
+[styles.overlay]
+header = { fg = "Cyan", modifier = "BOLD" }
+accent = { fg = "Cyan" }
+hotkey = { fg = "Yellow", modifier = "BOLD" }
+action_key = { fg = "LightRed" }
+preset = { fg = "Yellow" }
+selection = { fg = "White", bg = "DarkGray", modifier = "BOLD" }
+selected = { fg = "Cyan", modifier = "REVERSED | BOLD" }
+item = { fg = "Gray" }
+danger = { fg = "Red" }
+success = { fg = "Green" }
+muted = { fg = "DarkGray" }

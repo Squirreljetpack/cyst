@@ -1,0 +1,73 @@
+# cyst matchmaker configuration (`mm.toml`)
+
+[tui]
+min = 12
+osc52 = true
+scroll = "Expansive"
+percentage = 70
+
+[ui]
+mouse_events = true
+reverse = false
+
+[header]
+style = {}
+
+[query]
+prompt_style = { fg = "Gray", modifier = "BOLD" }
+
+[results]
+multi = true
+wrap = true
+scroll_wrap = false
+right_align_last = true
+width_overrides = [4, 0, 0, 0]
+oriented_padding = true
+frame = { padding = { top = 1, right = 1 } }
+
+[status]
+show = true
+style = { fg = "Gray" }
+template = '{scope} {failed} {cyan:preview} {blue:status}\s{count} {selection}'
+
+[overlay]
+frame = { type = "Rounded", fg = "DarkGray", padding = 1 }
+
+[[preview.layout]]
+side = "right"
+percentage = 55
+min = 20
+max = 120
+
+[[preview.layout]]
+side = "bottom"
+percentage = 45
+min = 8
+max = 60
+
+[preview]
+wrap = true
+scroll_wrap = true
+show = true
+frame = { type = "Plain", sides = "ALL" }
+
+[toast]
+max_height = 5
+frame = { sides = "TOP", border_type = "plain", fg = "DarkGray" }
+
+[binds]
+"enter" = "ActionMenu"
+"ctrl-e" = "FilterMenu"
+"F2" = "FilterMenu"
+"F3" = "PreviewMenu"
+"alt-shift-p" = "PreviewMenu"
+"ctrl-p" = "ShowPreview"
+"ctrl-o" = "EditUnit"
+"alt-d" = "DaemonReload"
+"ctrl-r" = "DaemonReload"
+"alt-g" = "JumpRelated"
+"tab" = ["ToggleSelection", "Down"]
+"ctrl-a" = "CycleSelections"
+"alt-enter" = "Accept"
+"F1" = "PageHelp"
+"alt-h" = "Help"

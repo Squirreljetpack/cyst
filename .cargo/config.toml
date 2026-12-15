@@ -1,0 +1,19 @@
+[alias]
+"@dev" = "exec cargo run --"
+"@test" = "exec cargo test"
+"@check" = "exec cargo clippy --all-targets"
+
+# rebuild + reset sandbox + record clips, then publish the splash asset
+# (film.sh forwards all arguments; `cargo @clip swamp splash` updates the README)
+"@clip" = [
+    "exec",
+    "-s",
+    "./%%CLIPS/tools/film.sh \"$@\"",
+]
+
+# rebuild + record the green swamp splash and update .README.assets/splash.png
+"@splash" = [
+    "exec",
+    "-s",
+    "./%%CLIPS/tools/film.sh swamp splash",
+]

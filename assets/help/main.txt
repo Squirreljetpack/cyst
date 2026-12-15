@@ -1,0 +1,17 @@
+cyst — systemd TUI + CLI
+
+Browse and manage systemd units across local and remote hosts, system and
+user scopes.
+
+  Units      Type to fuzzy-filter; Ctrl-e opens filters, Alt-u cycles scope.
+  Preview    Alt-p cycles status / logs / deps / props / unit; Ctrl-p pages it.
+  Actions    Enter opens the action menu.
+
+  Right-click  results → action menu, toast → filter menu,
+               preview → preview/log options.
+
+  Pager      q quits, / searches, Alt-w toggles wrap, y copies.
+  Help       F1 shows this page; Alt-h shows keybindings in the preview.
+
+Mutations authenticate via polkit first, falling back to the configured
+escalate command (sudo by default). Remote hosts use SSH.

@@ -1,0 +1,65 @@
+[package]
+name = "matchmaker-cyst"
+version = "0.1.0"
+edition = "2024"
+resolver = "3"
+description = "Systemd TUI and CLI built on matchmaker"
+license = "AGPL-3.0-only"
+repository = "https://github.com/Squirreljetpack/cyst"
+
+[lib]
+name = "cyst"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cyst"
+path = "src/main.rs"
+
+[package.metadata.dist]
+name = "cyst"
+display-name = "cyst"
+npm-package = "cyst"
+
+[dependencies]
+cli_boilerplate_automation = { version = "0.*", features = ["serde", "bring", "dirs"] }
+matchmaker-lib = { version = "0.*", features = ["partial", "bracketed-paste"] }
+matchmaker-partial = "0.*"
+minus = { package = "matchmaker-minus", version = "5.*", features = ["dynamic_output", "search"] }
+
+zbus = { version = "5", default-features = false, features = ["tokio"] }
+tokio = { version = "1", features = ["full"] }
+futures = "0.3"
+nix = { version = "0.31", features = ["user", "signal"] }
+jiff = "1"
+anyhow = "1"
+anymap = "0.12"
+mimalloc = "0.1"
+
+ratatui = { version = "0.30", features = ["serde"] }
+crossterm = "0.29"
+ansi-to-tui = "9"
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "1"
+strum = { version = "0.28", features = ["derive"] }
+indexmap = { version = "2", features = ["serde"] }
+arc-swap = "1"
+bitflags = "2"
+comfy-table = "8"
+base64 = "0.22"
+env_logger = "0.11"
+log = "0.4"
+
+[build-dependencies]
+clap = { version = "4", features = ["derive"] }
+clap_complete = "4"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.dist]
+inherits = "release"
+codegen-units = 1
+lto = "fat"
+strip = "symbols"

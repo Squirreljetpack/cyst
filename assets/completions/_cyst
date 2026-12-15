@@ -1,0 +1,191 @@
+#compdef cyst
+
+autoload -U is-at-least
+
+_cyst() {
+    typeset -A opt_args
+    typeset -a _arguments_options
+    local ret=1
+
+    if is-at-least 5.2; then
+        _arguments_options=(-s -S -C)
+    else
+        _arguments_options=(-s -C)
+    fi
+
+    local context curcontext="$curcontext" state line
+    _arguments "${_arguments_options[@]}" : \
+'-H+[Manage a remote host over SSH]:USER@HOST:_default' \
+'--host=[Manage a remote host over SSH]:USER@HOST:_default' \
+'*-t+[Limit to these unit types]:TYPE:(service timer socket path mount automount target slice scope device swap)' \
+'*--type=[Limit to these unit types]:TYPE:(service timer socket path mount automount target slice scope device swap)' \
+'*--state=[Initial state filter]:STATE:(active inactive failed enabled disabled static masked loaded not-found)' \
+'-F+[Fullscreen mode]::MODE:(true false reverse auto)' \
+'--fullscreen=[Fullscreen mode]::MODE:(true false reverse auto)' \
+'(-s --system)-u[User scope only]' \
+'(-s --system)--user[User scope only]' \
+'-s[System scope only (default\: both)]' \
+'--system[System scope only (default\: both)]' \
+'-R[Fuzzy-pick a remote host from ~/.ssh/config before running]' \
+'--remote[Fuzzy-pick a remote host from ~/.ssh/config before running]' \
+'--json[Machine-readable JSON output for query subcommands]' \
+'(-v)*-q[Reduce the verbosity level]' \
+'(-q)*-v[Increase the verbosity level]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+":: :_cyst_commands" \
+"*::: :->cyst" \
+&& ret=0
+    case $state in
+    (cyst)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:cyst-command-$line[1]:"
+        case $line[1] in
+            (logs)
+_arguments "${_arguments_options[@]}" : \
+'-n+[]:LINES:_default' \
+'--lines=[]:LINES:_default' \
+'-b+[]::BOOT:_default' \
+'--boot=[]::BOOT:_default' \
+'-p+[]:PRIORITY:_default' \
+'--priority=[]:PRIORITY:_default' \
+'-g+[]:PATTERN:_default' \
+'--grep=[]:PATTERN:_default' \
+'--since=[]:TIME:_default' \
+'--until=[]:TIME:_default' \
+'-f[]' \
+'--follow[]' \
+'(-k --kernel)-a[All journal messages (not just one unit)]' \
+'(-k --kernel)--all[All journal messages (not just one unit)]' \
+'(-a --all)-k[Kernel messages only]' \
+'(-a --all)--kernel[Kernel messages only]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'::unit:_default' \
+'*::extra_args:_default' \
+&& ret=0
+;;
+(print)
+_arguments "${_arguments_options[@]}" : \
+'-h[Print help]' \
+'--help[Print help]' \
+'*::units:_default' \
+&& ret=0
+;;
+(config)
+_arguments "${_arguments_options[@]}" : \
+'-h[Print help]' \
+'--help[Print help]' \
+":: :_cyst__subcmd__config_commands" \
+"*::: :->config" \
+&& ret=0
+
+    case $state in
+    (config)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:cyst-config-command-$line[1]:"
+        case $line[1] in
+            (path)
+_arguments "${_arguments_options[@]}" : \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+(check)
+_arguments "${_arguments_options[@]}" : \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+(aliases)
+_arguments "${_arguments_options[@]}" : \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+(showbinds)
+_arguments "${_arguments_options[@]}" : \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+(dump)
+_arguments "${_arguments_options[@]}" : \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+        esac
+    ;;
+esac
+}
+
+(( $+functions[_cyst_commands] )) ||
+_cyst_commands() {
+    local commands; commands=(
+'logs:Show journalctl output or follow logs' \
+'print:Pick unit(s) and print their names' \
+'config:Config and keybind inspection' \
+    )
+    _describe -t commands 'cyst commands' commands "$@"
+}
+(( $+functions[_cyst__subcmd__config_commands] )) ||
+_cyst__subcmd__config_commands() {
+    local commands; commands=(
+'path:Print the active configuration paths' \
+'check:Validate config.toml and mm.toml' \
+'aliases:List configured aliases' \
+'showbinds:Render the live merged keybindings' \
+'dump:Write default templates (TTY) or print resolved config (piped)' \
+    )
+    _describe -t commands 'cyst config commands' commands "$@"
+}
+(( $+functions[_cyst__subcmd__config__subcmd__aliases_commands] )) ||
+_cyst__subcmd__config__subcmd__aliases_commands() {
+    local commands; commands=()
+    _describe -t commands 'cyst config aliases commands' commands "$@"
+}
+(( $+functions[_cyst__subcmd__config__subcmd__check_commands] )) ||
+_cyst__subcmd__config__subcmd__check_commands() {
+    local commands; commands=()
+    _describe -t commands 'cyst config check commands' commands "$@"
+}
+(( $+functions[_cyst__subcmd__config__subcmd__dump_commands] )) ||
+_cyst__subcmd__config__subcmd__dump_commands() {
+    local commands; commands=()
+    _describe -t commands 'cyst config dump commands' commands "$@"
+}
+(( $+functions[_cyst__subcmd__config__subcmd__path_commands] )) ||
+_cyst__subcmd__config__subcmd__path_commands() {
+    local commands; commands=()
+    _describe -t commands 'cyst config path commands' commands "$@"
+}
+(( $+functions[_cyst__subcmd__config__subcmd__showbinds_commands] )) ||
+_cyst__subcmd__config__subcmd__showbinds_commands() {
+    local commands; commands=()
+    _describe -t commands 'cyst config showbinds commands' commands "$@"
+}
+(( $+functions[_cyst__subcmd__logs_commands] )) ||
+_cyst__subcmd__logs_commands() {
+    local commands; commands=()
+    _describe -t commands 'cyst logs commands' commands "$@"
+}
+(( $+functions[_cyst__subcmd__print_commands] )) ||
+_cyst__subcmd__print_commands() {
+    local commands; commands=()
+    _describe -t commands 'cyst print commands' commands "$@"
+}
+
+if [ "$funcstack[1]" = "_cyst" ]; then
+    _cyst "$@"
+else
+    compdef _cyst cyst
+fi

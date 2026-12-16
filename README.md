@@ -8,6 +8,12 @@
 
 ## Installation
 
+Get the binary with the install script (or choose one of the options below)
+
+```sh
+curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Squirreljetpack/cyst/main/install.sh | sh
+```
+
 ##### npm
 
 ```sh
@@ -23,7 +29,7 @@ cargo install --git https://github.com/Squirreljetpack/cyst
 ## And now for a brief poem
 
 - **Units** of systemd, that you can sort & filter in this
-- **New** ly created, new-age UI on rhe GNU system you once knew, ~~pneumonia!~~ producing
+- **New** ly created, new-age UI on GNU system, ~~pneumonia!~~ producing
 - **Information** on `Status`, `Logs`, `Deps`, `Props`, and `Unit` files, all the
 - **Things** you can do there are many: start/stop/edit/disable/mask/copy, oh joy
 - **Systemctl** is a word and not a boy.

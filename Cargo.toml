@@ -22,7 +22,7 @@ npm-package = "cyst"
 
 [dependencies]
 cli_boilerplate_automation = { version = "0.*", features = ["serde", "bring", "dirs"] }
-matchmaker-lib = { version = "0.*", features = ["partial", "bracketed-paste"] }
+matchmaker-lib = { version = "0.3.*", features = ["partial", "bracketed-paste"] }
 matchmaker-partial = "0.*"
 minus = { package = "matchmaker-minus", version = "5.*", features = ["dynamic_output", "search"] }
 

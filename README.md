@@ -1,4 +1,4 @@
-# cyst
+# cyst - systemctl tui
 
 `cyst` is a systemd TUI and CLI built on [matchmaker](https://github.com/Squirreljetpack/matchmaker). It lists and manages systemd units across both `system` and `user` scopes, locally or on a remote host over SSH.
 
@@ -23,9 +23,9 @@ cargo install --git https://github.com/Squirreljetpack/cyst
 ## And now for a brief poem
 
 - **Units** of systemd, that you can sort & filter in this
-- **New** ly created, new-fangled UI on GNU software, ~~pneumonia!~~ producing
+- **New** ly created, new-age UI on rhe GNU system you once knew, ~~pneumonia!~~ producing
 - **Information** on `Status`, `Logs`, `Deps`, `Props`, and `Unit` files, all the
-- **Things** you can do are many: start/stop/edit/disable/mask/copy, oh joy
+- **Things** you can do there are many: start/stop/edit/disable/mask/copy, oh joy
 - **Systemctl** is a word and not a boy.
 
 And now, back to our regularly scheduled programming:
@@ -75,3 +75,19 @@ confirm_destructive = true
 ## Configuration
 
 Check `cyst --help`.
+
+### Videos
+
+<details>
+<summary>overview</summary>
+
+https://github.com/user-attachments/assets/86243549-2e94-46ef-a141-a0ddd0ce8b05
+
+</details>
+<details>
+<summary>cli</summary>
+
+https://github.com/user-attachments/assets/c3a9ca9c-518d-4923-900e-b26ac49dd060
+
+</details>
+

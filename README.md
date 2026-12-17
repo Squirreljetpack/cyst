@@ -46,6 +46,7 @@ and now, back to our regularly scheduled programming
 - unit picker
 - aliases can be defined in `[aliases]` in `config.toml` and are visible in `--help`.
 - `--json` produces structured output (`list-units`, `list-timers`).
+- `cyst` alone starts the TUI, wherein selecting one or more items will present options. Press `alt-h` or `F1` to display help.
 
 ```sh
 cyst status nginx

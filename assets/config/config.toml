@@ -23,7 +23,7 @@ confirm_destructive = true
 
 [logs]
 # 0 = unlimited
-initial_lines = 0
+initial_lines = 10000
 # "newest" | "oldest" | "follow"
 order = "newest"
 # "all" | "current"

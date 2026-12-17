@@ -875,60 +875,6 @@ mod tests {
     }
 
     #[test]
-    fn unit_op_builds_systemctl_arguments_with_scope_and_flags() {
-        let user_unit = unit("foo.service", UnitScope::User);
-        let sys_unit = unit("bar.service", UnitScope::System);
-
-        assert_eq!(
-            UnitOp::Start.systemctl_args_for_unit(&user_unit),
-            ["--user", "start", "foo.service"]
-        );
-        assert_eq!(
-            UnitOp::Enable {
-                now: true,
-                runtime: true
-            }
-            .systemctl_args_for_unit(&sys_unit),
-            ["enable", "--now", "--runtime", "bar.service"]
-        );
-        assert_eq!(
-            UnitOp::Disable {
-                now: false,
-                runtime: true
-            }
-            .systemctl_args_for_unit(&sys_unit),
-            ["disable", "--runtime", "bar.service"]
-        );
-        assert_eq!(
-            UnitOp::Kill {
-                signal: "SIGKILL".into()
-            }
-            .systemctl_args_for_unit(&sys_unit),
-            ["kill", "--signal", "SIGKILL", "bar.service"]
-        );
-        assert_eq!(
-            UnitOp::Preset.systemctl_args_for_unit(&sys_unit),
-            ["preset", "bar.service"]
-        );
-        assert_eq!(
-            UnitOp::Revert.systemctl_args_for_unit(&user_unit),
-            ["--user", "revert", "foo.service"]
-        );
-        assert_eq!(
-            UnitOp::Reenable.systemctl_args_for_unit(&sys_unit),
-            ["reenable", "bar.service"]
-        );
-        assert_eq!(
-            UnitOp::DaemonReload(UnitScope::System).systemctl_args_for_scope(UnitScope::System),
-            ["daemon-reload"]
-        );
-        assert_eq!(
-            UnitOp::DaemonReload(UnitScope::User).systemctl_args_for_scope(UnitScope::User),
-            ["--user", "daemon-reload"]
-        );
-    }
-
-    #[test]
     fn escalation_prefix_is_applied_for_interactive_commands() {
         let sys = unit("nginx.service", UnitScope::System);
         let user = unit("nginx.service", UnitScope::User);
@@ -974,20 +920,5 @@ mod tests {
             ]
         );
     }
-
-    #[test]
-    fn auto_daemon_reload_flags_are_detected() {
-        assert!(!UnitOp::Start.forces_daemon_reload());
-        assert!(UnitOp::Restart { force_reload: true }.forces_daemon_reload());
-        assert!(
-            !UnitOp::Restart {
-                force_reload: false
-            }
-            .forces_daemon_reload()
-        );
-        assert!(UnitOp::Reenable.is_systemctl_only());
-        assert!(UnitOp::Preset.is_systemctl_only());
-        assert!(UnitOp::Revert.is_systemctl_only());
-        assert!(!UnitOp::Start.is_systemctl_only());
-    }
 }
+

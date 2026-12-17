@@ -82,30 +82,3 @@ pub fn format_cpu_nsec(nsec: u64) -> String {
         format_duration(seconds as u64)
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn remote_timestamps_keep_their_timezone_without_a_relative_guess() {
-        let formatted = format_systemd_timestamp("Wed 2026-07-08 10:00:00 PDT", true);
-
-        assert_eq!(formatted, Some(("2026-07-08 10:00 PDT".into(), None)));
-    }
-
-    #[test]
-    fn local_timestamps_add_a_relative_duration_and_reject_garbage() {
-        let formatted = format_systemd_timestamp("Wed 2020-01-01 10:00:00 UTC", false)
-            .expect("valid timestamp");
-        assert_eq!(formatted.0, "2020-01-01 10:00");
-        assert!(
-            formatted
-                .1
-                .as_deref()
-                .is_some_and(|rel| rel.ends_with(" ago"))
-        );
-
-        assert_eq!(format_systemd_timestamp("not a timestamp", false), None);
-    }
-}

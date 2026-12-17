@@ -19,7 +19,7 @@ confirm_destructive = true
 
 [logs]
 # 0 = unlimited
-initial_lines = 0
+initial_lines = 10000
 order = "newest"
 default_boot = "all"
 default_priority = "all"

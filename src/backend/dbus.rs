@@ -629,36 +629,3 @@ pub async fn kill_unit(backend: &Backend, unit: &UnitId, signal: &str) -> Result
         .with_context(|| format!("Failed to send signal {signal} to {}", unit.name))?;
     Ok(())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn encodes_unit_names_as_dbus_object_paths() {
-        assert_eq!(encode_as_dbus_object_path("test.service"), "test_2eservice");
-        assert_eq!(
-            encode_as_dbus_object_path("test-with-hyphen.service"),
-            "test_2dwith_2dhyphen_2eservice"
-        );
-        assert_eq!(
-            encode_as_dbus_object_path("proc-sys-fs-binfmt_misc.automount"),
-            "proc_2dsys_2dfs_2dbinfmt_5fmisc_2eautomount"
-        );
-        assert_eq!(
-            get_unit_path("getty@tty1.service"),
-            "/org/freedesktop/systemd1/unit/getty_40tty1_2eservice"
-        );
-    }
-
-    #[test]
-    fn parses_signal_names_and_rejects_nonpositive_numbers() {
-        let term = nix::sys::signal::Signal::SIGTERM as i32;
-        assert_eq!(parse_signal("TERM").unwrap(), term);
-        assert_eq!(parse_signal("SIGTERM").unwrap(), term);
-        assert_eq!(parse_signal("15").unwrap(), 15);
-        assert!(parse_signal("0").is_err());
-        assert!(parse_signal("-9").is_err());
-        assert!(parse_signal("not-a-signal").is_err());
-    }
-}

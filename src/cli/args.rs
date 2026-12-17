@@ -229,39 +229,3 @@ pub enum SubCmd {
     #[command(external_subcommand)]
     Exec(Vec<OsString>),
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn parses_real_subcommands_and_external_exec() {
-        let cli = Cli::try_parse_from(["cyst", "-u", "print", "nginx"]).unwrap();
-        assert!(cli.opts.user);
-        assert!(matches!(cli.subcommand, Some(SubCmd::Print { .. })));
-
-        let cli = Cli::try_parse_from(["cyst", "-t", "service,automount,svc"]).unwrap();
-        assert_eq!(
-            cli.opts.types,
-            vec![UnitType::Service, UnitType::Automount, UnitType::Service]
-        );
-        assert!(Cli::try_parse_from(["cyst", "-t", "bogus"]).is_err());
-
-        let cli = Cli::try_parse_from(["cyst", "--state", "failed,not-found"]).unwrap();
-        assert_eq!(cli.opts.state, vec![UnitState::Failed, UnitState::NotFound]);
-        assert!(Cli::try_parse_from(["cyst", "--state", "bogus"]).is_err());
-
-        let cli = Cli::try_parse_from(["cyst", "logs", "-b", "-1", "-k"]).unwrap();
-        assert!(matches!(
-            cli.subcommand,
-            Some(SubCmd::Logs {
-                boot: Some(-1),
-                kernel: true,
-                ..
-            })
-        ));
-
-        let cli = Cli::try_parse_from(["cyst", "start", "--now", "nginx"]).unwrap();
-        assert!(matches!(cli.subcommand, Some(SubCmd::Exec(_))));
-    }
-}

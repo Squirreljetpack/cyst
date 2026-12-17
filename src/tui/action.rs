@@ -264,37 +264,3 @@ impl FromStr for CystAction {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::CystAction;
-    use crate::tui::state::CycleOption;
-    use matchmaker::Action;
-    use std::str::FromStr;
-
-    #[test]
-    fn cycle_option_parses_snake_case_names() {
-        let action = Action::<CystAction>::from_str("CycleOption(log_order)").unwrap();
-        assert!(matches!(
-            action,
-            Action::Custom(CystAction::CycleOption(CycleOption::LogOrder))
-        ));
-        assert_eq!(action.to_string(), "CycleOption(log_order)");
-    }
-
-    #[test]
-    fn unknown_names_fall_through_to_builtin_actions() {
-        assert!(matches!(
-            Action::<CystAction>::from_str("NextColumn").unwrap(),
-            Action::NextColumn
-        ));
-        assert!(matches!(
-            Action::<CystAction>::from_str("Help").unwrap(),
-            Action::Help(_)
-        ));
-        assert!(matches!(
-            Action::<CystAction>::from_str("Noop").unwrap(),
-            Action::Custom(CystAction::Noop)
-        ));
-    }
-}

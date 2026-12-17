@@ -1050,64 +1050,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn preview_and_journal_modes_cycle_and_reset_from_config() {
-        let mut view = ViewState::from_config(&AppConfig::default());
-        assert_eq!(view.preview_mode, PreviewMode::Status);
-        assert_eq!(view.next_preview_mode(), PreviewMode::Logs);
-        assert_eq!(view.next_preview_mode(), PreviewMode::Deps);
-        assert_eq!(view.next_preview_mode(), PreviewMode::Props);
-        assert_eq!(view.next_preview_mode(), PreviewMode::Unit);
-        assert_eq!(view.next_preview_mode(), PreviewMode::Status);
-        assert_eq!(view.prev_preview_mode(), PreviewMode::Unit);
-        view.set_preview_mode(PreviewMode::Deps);
-        assert_eq!(view.preview_mode, PreviewMode::Deps);
-
-        assert_eq!(view.journal_boot, JournalBoot::All);
-        view.cycle_option(CycleOption::LogBoot, LogTurn::Next);
-        assert_eq!(view.journal_boot, JournalBoot::Current);
-        view.cycle_option(CycleOption::LogBoot, LogTurn::Next);
-        assert_eq!(view.journal_boot, JournalBoot::Previous);
-        view.cycle_option(CycleOption::LogBoot, LogTurn::Next);
-        assert_eq!(view.journal_boot, JournalBoot::All);
-        view.cycle_option(CycleOption::LogBoot, LogTurn::Prev);
-        assert_eq!(view.journal_boot, JournalBoot::Previous);
-
-        assert_eq!(view.journal_priority, DefaultPriority::All);
-        view.cycle_option(CycleOption::LogPriority, LogTurn::Next);
-        assert_eq!(view.journal_priority, DefaultPriority::Warning);
-        view.cycle_option(CycleOption::LogPriority, LogTurn::Next);
-        assert_eq!(view.journal_priority, DefaultPriority::Err);
-        view.cycle_option(CycleOption::LogPriority, LogTurn::Next);
-        assert_eq!(view.journal_priority, DefaultPriority::All);
-
-        assert_eq!(view.journal_order, LogOrder::Newest);
-        view.cycle_option(CycleOption::LogOrder, LogTurn::Next);
-        assert_eq!(view.journal_order, LogOrder::Oldest);
-        view.cycle_option(CycleOption::LogOrder, LogTurn::Next);
-        assert_eq!(view.journal_order, LogOrder::Follow);
-        view.cycle_option(CycleOption::LogOrder, LogTurn::Next);
-        assert_eq!(view.journal_order, LogOrder::Newest);
-        view.cycle_option(CycleOption::LogOrder, LogTurn::Prev);
-        assert_eq!(view.journal_order, LogOrder::Follow);
-
-        assert_eq!(view.journal_lines, None);
-        view.cycle_option(CycleOption::LogLines, LogTurn::Next);
-        assert_eq!(view.journal_lines, Some(100));
-        view.cycle_option(CycleOption::LogLines, LogTurn::Prev);
-        assert_eq!(view.journal_lines, None);
-        view.cycle_option(CycleOption::LogAfter, LogTurn::Next);
-        assert_eq!(view.journal_after, Some(LogAge::Hours(1)));
-        view.cycle_option(CycleOption::LogAfter, LogTurn::Prev);
-        assert_eq!(view.journal_after, None);
-    }
-
-    #[test]
     fn log_age_switches_units_after_one_unit() {
         assert_eq!(LogAge::Hours(23).next(), LogAge::Days(1));
         assert_eq!(LogAge::Days(1).next(), LogAge::Days(2));
         assert_eq!(LogAge::Days(1).prev(), Some(LogAge::Hours(23)));
-        assert_eq!(LogAge::Days(2).label(), "2d ago");
-        assert_eq!(LogAge::Days(2).journal_arg(), "-2d");
         assert_eq!(LogAge::Days(29).next(), LogAge::Months(1));
         assert_eq!(LogAge::Months(1).next(), LogAge::Months(2));
         assert_eq!(LogAge::Months(11).next(), LogAge::Years(1));

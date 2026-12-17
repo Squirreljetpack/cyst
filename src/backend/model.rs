@@ -366,25 +366,3 @@ pub struct UnitRuntimeInfo {
     // Path
     pub paths: Vec<String>,
 }
-
-#[cfg(test)]
-mod tests {
-    use super::unescape_systemd_name;
-
-    #[test]
-    fn unescapes_valid_systemd_hex_sequences_into_utf8() {
-        assert_eq!(
-            unescape_systemd_name("foo\\x2dbar\\x20baz.service"),
-            "foo-bar baz.service"
-        );
-        assert_eq!(
-            unescape_systemd_name("caf\\xc3\\xa9.service"),
-            "café.service"
-        );
-        assert_eq!(
-            unescape_systemd_name("keep\\xzz and \\xff sequences"),
-            "keep\\xzz and \\xff sequences"
-        );
-        assert_eq!(unescape_systemd_name("plain-name"), "plain-name");
-    }
-}

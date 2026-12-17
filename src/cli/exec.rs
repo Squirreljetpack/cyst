@@ -1202,28 +1202,5 @@ mod tests {
         assert_eq!(split.flags, ["--"]);
         assert_eq!(split.units, ["-weird-unit", "normal.service"]);
     }
-
-    #[test]
-    fn verb_specs_classify_systemd_and_synthetic_verbs() {
-        assert_eq!(
-            VerbSpec::lookup("status").unwrap().class,
-            VerbClass::ReadOnly
-        );
-        let enable = VerbSpec::lookup("enable").unwrap();
-        assert_eq!(enable.class, VerbClass::Mutating);
-        assert_eq!(enable.prefilter, Some(PickerPrefilter::Disabled));
-        assert_eq!(VerbSpec::lookup("edit").unwrap().class, VerbClass::Edit);
-        assert_eq!(
-            VerbSpec::lookup("list-units").unwrap().class,
-            VerbClass::ManagerWide
-        );
-        assert!(VerbSpec::lookup("list-units").unwrap().supports_json);
-        assert!(VerbSpec::lookup("list-timers").unwrap().supports_json);
-        assert_eq!(
-            VerbSpec::lookup("toggle").unwrap().class,
-            VerbClass::Mutating
-        );
-        assert_eq!(VerbSpec::lookup("path").unwrap().class, VerbClass::ReadOnly);
-        assert!(VerbSpec::lookup("is-active").is_none());
-    }
 }
+

@@ -143,27 +143,9 @@ async fn run_print(
 fn handle_config(cmd: Option<ConfigCmd>, cfg: &AppConfig) -> i32 {
     match cmd.unwrap_or(ConfigCmd::Path) {
         ConfigCmd::Path => {
-            let config_env = crate::paths::config_dir_env_override();
-            let state_env = crate::paths::state_dir_env_override();
-            let tag = |env: &Option<(String, PathBuf)>| match env {
-                Some((var, _)) => format!(" (from {var})"),
-                None => String::new(),
-            };
-            println!(
-                "config: {}{}",
-                crate::paths::default_config_path().display(),
-                tag(&config_env)
-            );
-            println!(
-                "mm: {}{}",
-                crate::paths::mm_config_path().display(),
-                tag(&config_env)
-            );
-            println!(
-                "state: {}{}",
-                crate::paths::state_dir().display(),
-                tag(&state_env)
-            );
+            println!("config: {}", crate::paths::default_config_path().display());
+            println!("mm: {}", crate::paths::mm_config_path().display());
+            println!("state: {}", crate::paths::state_dir().display());
             0
         }
         ConfigCmd::Check => check_config(

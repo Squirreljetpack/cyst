@@ -58,6 +58,7 @@ frame = { sides = "TOP", border_type = "plain", fg = "DarkGray" }
 [binds]
 "enter" = "ActionMenu"
 "ctrl-e" = "FilterMenu"
+"ctrl-f" = "FilterMenu"
 "F2" = "FilterMenu"
 "F3" = "PreviewMenu"
 "alt-shift-p" = "PreviewMenu"

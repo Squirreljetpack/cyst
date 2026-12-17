@@ -867,6 +867,17 @@ fn handle_action(
                     };
                     TOAST::replace(ToastStyle::Info, "log priority", label);
                 }
+                CycleOption::LogColor => {
+                    TOAST::replace(
+                        ToastStyle::Info,
+                        "log color",
+                        if VIEW::journal_color() {
+                            "true"
+                        } else {
+                            "false"
+                        },
+                    );
+                }
                 CycleOption::LogLines | CycleOption::LogAfter | CycleOption::LogBefore => {}
             }
         }

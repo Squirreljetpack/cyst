@@ -15,7 +15,7 @@ use crate::{
         model::{UnitId, UnitOrigin},
         systemctl,
     },
-    config::{LogColorLevel, LogOrder},
+    config::LogOrder,
     pager,
     tui::{
         action::CystAction,
@@ -158,17 +158,12 @@ fn page_preview_mode(unit: UnitId, mode: PreviewMode) {
 }
 
 fn page_logs(unit: UnitId, source: JournalSourceMode) {
-    let cfg = GLOBAL::cfg();
     let query = previewer::current_journal_query(&unit, source);
     let order = VIEW::journal_order();
     let follow = order == LogOrder::Follow;
     let reverse = order == LogOrder::Newest;
     let args = journal::journal_pager_args(&query, follow, reverse);
-    let mut command = journal::journal_command(
-        GLOBAL::backend(),
-        &args,
-        cfg.logs.color_level == LogColorLevel::Systemd,
-    );
+    let mut command = journal::journal_command(GLOBAL::backend(), &args, VIEW::journal_color());
     command.stdout(Stdio::piped());
 
     match command.spawn() {

@@ -33,7 +33,7 @@ use crate::{
         model::{UnitId, UnitOrigin, UnitRecord, UnitRuntimeInfo, UnitScope},
         systemctl,
     },
-    config::{DefaultPriority, IniStyles, LogColorLevel, LogOrder, StyleConfig},
+    config::{DefaultPriority, IniStyles, LogOrder, StyleConfig},
     tui::{
         columns::{UnitItem, state_style},
         state::{
@@ -811,11 +811,10 @@ impl Previewer {
     fn spawn_logs(&self, generation: u64, unit: UnitId) {
         let this = self.clone();
         let backend = GLOBAL::backend();
-        let cfg = GLOBAL::cfg();
         let query = current_journal_query(&unit, JournalSourceMode::Unit);
         let reverse = VIEW::journal_order() == LogOrder::Newest;
         let args = journal::journal_pager_args(&query, false, reverse);
-        let systemd_colors = cfg.logs.color_level == LogColorLevel::Systemd;
+        let systemd_colors = VIEW::journal_color();
         let Ok(handle) = tokio::runtime::Handle::try_current() else {
             this.apply_text(generation, error_text("No async runtime for preview"));
             return;

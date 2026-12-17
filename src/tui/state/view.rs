@@ -8,7 +8,7 @@ use std::fmt;
 use crate::backend::model::{ScopeFilter, UnitKind, UnitOrigin, UnitRecord};
 use crate::config::{
     AppConfig, DefaultBoot, DefaultPreview, DefaultPriority, DefaultScope, DefaultSort, FooterMode,
-    LogOrder,
+    LogColorLevel, LogOrder,
 };
 
 /// Which inspector view the preview pane renders.
@@ -129,6 +129,7 @@ pub enum CycleOption {
     LogBefore,
     LogBoot,
     LogPriority,
+    LogColor,
 }
 
 /// Direction for a cycled option (`Enter` / `Shift-Enter`).
@@ -760,6 +761,7 @@ pub struct ViewState {
     pub journal_lines: Option<usize>,
     pub journal_after: Option<LogAge>,
     pub journal_before: Option<LogAge>,
+    pub journal_color: bool,
     pub filter: FilterState,
     pub pending_runtime_fetch: PendingRuntimeFetch,
     pub toast_auto_refresh: bool,
@@ -790,6 +792,7 @@ impl ViewState {
             journal_lines: (cfg.logs.initial_lines > 0).then_some(cfg.logs.initial_lines),
             journal_after: None,
             journal_before: None,
+            journal_color: cfg.logs.color_level == LogColorLevel::Systemd,
             filter: FilterState::from_config(cfg),
             pending_runtime_fetch: PendingRuntimeFetch::default(),
             toast_auto_refresh: true,
@@ -885,6 +888,7 @@ impl ViewState {
                     | (DefaultPriority::Warning, LogTurn::Prev) => DefaultPriority::All,
                 };
             }
+            CycleOption::LogColor => self.journal_color = !self.journal_color,
         }
     }
 }
@@ -1002,6 +1006,10 @@ impl VIEW {
 
     pub fn journal_before() -> Option<LogAge> {
         Self::with(|v| v.journal_before)
+    }
+
+    pub fn journal_color() -> bool {
+        Self::with(|v| v.journal_color)
     }
 
     pub fn cycle_option(option: CycleOption, turn: LogTurn) {

@@ -279,10 +279,12 @@ pub fn build_footer_lines(record: &UnitRecord, mode: FooterMode, width: u16) -> 
     // Line 2: state, enablement, and a concise kind/resource summary.
     let mut parts: Vec<Vec<Span<'static>>> = Vec::new();
 
-    let mut state_part = vec![Span::raw(format!(
-        "{} ({})",
-        record.active_state, record.sub_state
-    ))];
+    let state = if record.sub_state.is_empty() {
+        record.active_state.as_str()
+    } else {
+        record.sub_state.as_str()
+    };
+    let mut state_part = vec![Span::raw(state.to_string())];
     let timestamp = if record.active_state == "active" {
         runtime.and_then(|r| r.active_enter_timestamp.as_deref())
     } else {

@@ -26,15 +26,15 @@ npm install -g @squirreljetpack/cyst
 cargo install --git https://github.com/Squirreljetpack/cyst
 ```
 
-## And now for a brief poem
+## a brief poem
 
 - **Units** of systemd, that you can sort & filter in this
-- **New** ly created, new-age UI on GNU system, ~~pneumonia!~~ producing
+- **New** ly made, new-age UI on GNU system, ~~pneumonia!~~ producing
 - **Information** on `Status`, `Logs`, `Deps`, `Props`, and `Unit` files, all the
 - **Things** you can do there are many: start/stop/edit/disable/mask/copy, oh joy
 - **Systemctl** is a word and not a boy.
 
-And now, back to our regularly scheduled programming:
+and now, back to our regularly scheduled programming
 
 ## CLI
 
@@ -52,7 +52,7 @@ cyst status nginx
 cyst up nginx                   # enable --now nginx
 cyst failed                     # list-units --state=failed
 cyst r                          # opens picker to choose unit to restart
-cyst logs                       # TODO: this is just journalctl, remove it
+cyst logs                       # TODO: this is just journalctl (?)
 ```
 
 ### Remote hosts

@@ -294,9 +294,9 @@ fn get_timer_next_elapse(backend: &Backend, unit: &UnitId) -> Result<Option<Stri
 }
 
 /// Fetch runtime properties (including the unit file path) for a unit. Uses
-/// `systemctl` rather than D-Bus because systemctl pre-formats timestamps, and
-/// because timers need one additional `list-timers` call: only that command
-/// converts monotonic deadlines into an accurate wall-clock NEXT value.
+/// `systemctl` rather than D-Bus, and timers need one additional `list-timers`
+/// call: only that command converts monotonic deadlines into an accurate
+/// wall-clock NEXT value.
 pub fn get_unit_runtime_info(backend: &Backend, unit: &UnitId) -> Result<UnitRuntimeInfo> {
     const PROPERTIES: &str = "FragmentPath,SourcePath,DropInPaths,Transient,NeedDaemonReload,UnitFilePreset,MainPID,MemoryCurrent,TasksCurrent,NRestarts,CPUUsageNSec,\
                               ActiveEnterTimestamp,InactiveEnterTimestamp,Result,ExecMainStatus,CanReload,Triggers,TriggeredBy,LastTriggerUSec,Unit,\
@@ -305,6 +305,9 @@ pub fn get_unit_runtime_info(backend: &Backend, unit: &UnitId) -> Result<UnitRun
         .into_iter()
         .map(String::from)
         .collect::<Vec<_>>();
+    if !backend.is_remote() {
+        args.insert(0, "--timestamp=unix".to_string());
+    }
     if unit.scope == UnitScope::User {
         args.insert(0, "--user".to_string());
     }

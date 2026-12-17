@@ -34,7 +34,7 @@ cargo install --git https://github.com/Squirreljetpack/cyst
 - **Things** you can do there are many: start/stop/edit/disable/mask/copy, oh joy
 - **Systemctl** is a word and not a boy.
 
-And now, back to our regularly scheduled programming:
+And now, back to our regularly scheduled programming
 
 ## CLI
 

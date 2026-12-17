@@ -93,6 +93,10 @@ fn log_control_label(option: CycleOption) -> String {
                 .map(|age| age.label())
                 .unwrap_or_else(|| "now".to_string()),
         ),
+        CycleOption::LogColor => format_log_label(
+            "log color:",
+            if VIEW::journal_color() { "true" } else { "false" },
+        ),
         _ => String::new(),
     }
 }
@@ -132,7 +136,7 @@ fn action_catalog(action: &Action<CystAction>, layout_count: usize) -> Option<((
         }
         Action::Custom(CystAction::CycleOption(option)) => match option {
             CycleOption::Footer => Some((
-                (4, 6),
+                (4, 7),
                 format!("footer: {}", crate::tui::state::VIEW::footer_mode()),
             )),
             CycleOption::LogOrder => Some(((4, 0), "log order: cycle".to_string())),
@@ -141,6 +145,7 @@ fn action_catalog(action: &Action<CystAction>, layout_count: usize) -> Option<((
             CycleOption::LogLines => Some(((4, 3), log_control_label(*option))),
             CycleOption::LogAfter => Some(((4, 4), log_control_label(*option))),
             CycleOption::LogBefore => Some(((4, 5), log_control_label(*option))),
+            CycleOption::LogColor => Some(((4, 6), log_control_label(*option))),
         },
         Action::TogglePreviewWrap => Some(((9, 0), "wrap: preview".to_string())),
         Action::ToggleWrap => Some(((9, 1), "wrap: results".to_string())),
@@ -168,6 +173,7 @@ fn required_actions(layout_count: usize) -> Vec<Action<CystAction>> {
         Action::Custom(CystAction::CycleOption(CycleOption::LogLines)),
         Action::Custom(CystAction::CycleOption(CycleOption::LogAfter)),
         Action::Custom(CystAction::CycleOption(CycleOption::LogBefore)),
+        Action::Custom(CystAction::CycleOption(CycleOption::LogColor)),
         Action::Custom(CystAction::CycleOption(CycleOption::Footer)),
     ]);
     actions
@@ -271,9 +277,10 @@ fn refresh_items(items: &mut [PreviewItem], state: &CystState<'_>) -> bool {
                     ),
                     VIEW::journal_priority() != DefaultPriority::All,
                 ),
-                CycleOption::LogLines | CycleOption::LogAfter | CycleOption::LogBefore => {
-                    (log_control_label(*option), false)
-                }
+                CycleOption::LogLines
+                | CycleOption::LogAfter
+                | CycleOption::LogBefore
+                | CycleOption::LogColor => (log_control_label(*option), false),
             },
             _ => (item.label.clone(), item.checked),
         };

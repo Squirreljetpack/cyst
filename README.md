@@ -1,5 +1,7 @@
 # cyst - systemctl tui
 
+[![Listed on Rustyard](https://rustyard.store/badge.svg)](https://rustyard.store/apps/cyst/)
+
 `cyst` is a systemd TUI and CLI built on [matchmaker](https://github.com/Squirreljetpack/matchmaker). It lists and manages systemd units across both `system` and `user` scopes, locally or on a remote host over SSH.
 
 ---

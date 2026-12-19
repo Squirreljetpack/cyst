@@ -140,7 +140,7 @@ _cyst_commands() {
 (( $+functions[_cyst__subcmd__config_commands] )) ||
 _cyst__subcmd__config_commands() {
     local commands; commands=(
-'path:Print the active configuration paths' \
+'path:Show resolved configuration paths' \
 'check:Validate config.toml and mm.toml' \
 'aliases:List configured aliases' \
 'showbinds:Render the live merged keybindings' \

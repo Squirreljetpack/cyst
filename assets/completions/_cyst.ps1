@@ -75,7 +75,7 @@ Register-ArgumentCompleter -Native -CommandName 'cyst' -ScriptBlock {
         'cyst;config' {
             [CompletionResult]::new('-h', '-h', [CompletionResultType]::ParameterName, 'Print help')
             [CompletionResult]::new('--help', '--help', [CompletionResultType]::ParameterName, 'Print help')
-            [CompletionResult]::new('path', 'path', [CompletionResultType]::ParameterValue, 'Print the active configuration paths')
+            [CompletionResult]::new('path', 'path', [CompletionResultType]::ParameterValue, 'Show resolved configuration paths')
             [CompletionResult]::new('check', 'check', [CompletionResultType]::ParameterValue, 'Validate config.toml and mm.toml')
             [CompletionResult]::new('aliases', 'aliases', [CompletionResultType]::ParameterValue, 'List configured aliases')
             [CompletionResult]::new('showbinds', 'showbinds', [CompletionResultType]::ParameterValue, 'Render the live merged keybindings')

@@ -72,7 +72,7 @@ complete -c cyst -n "__fish_cyst_using_subcommand logs" -s k -l kernel -d 'Kerne
 complete -c cyst -n "__fish_cyst_using_subcommand logs" -s h -l help -d 'Print help'
 complete -c cyst -n "__fish_cyst_using_subcommand print" -s h -l help -d 'Print help'
 complete -c cyst -n "__fish_cyst_using_subcommand config; and not __fish_seen_subcommand_from path check aliases showbinds dump" -s h -l help -d 'Print help'
-complete -c cyst -n "__fish_cyst_using_subcommand config; and not __fish_seen_subcommand_from path check aliases showbinds dump" -f -a "path" -d 'Print the active configuration paths'
+complete -c cyst -n "__fish_cyst_using_subcommand config; and not __fish_seen_subcommand_from path check aliases showbinds dump" -f -a "path" -d 'Show resolved configuration paths'
 complete -c cyst -n "__fish_cyst_using_subcommand config; and not __fish_seen_subcommand_from path check aliases showbinds dump" -f -a "check" -d 'Validate config.toml and mm.toml'
 complete -c cyst -n "__fish_cyst_using_subcommand config; and not __fish_seen_subcommand_from path check aliases showbinds dump" -f -a "aliases" -d 'List configured aliases'
 complete -c cyst -n "__fish_cyst_using_subcommand config; and not __fish_seen_subcommand_from path check aliases showbinds dump" -f -a "showbinds" -d 'Render the live merged keybindings'

@@ -163,7 +163,7 @@ impl GlobalOpts {
 
 #[derive(Subcommand, Debug, Clone, PartialEq, Eq)]
 pub enum ConfigCmd {
-    /// Print the active configuration paths.
+    /// Show resolved configuration paths.
     Path,
     /// Validate config.toml and mm.toml.
     Check,

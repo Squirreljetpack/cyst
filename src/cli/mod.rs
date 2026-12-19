@@ -146,6 +146,11 @@ fn handle_config(cmd: Option<ConfigCmd>, cfg: &AppConfig) -> i32 {
             println!("config: {}", crate::paths::default_config_path().display());
             println!("mm: {}", crate::paths::mm_config_path().display());
             println!("state: {}", crate::paths::state_dir().display());
+            println!(
+                "env overrides: {}, {}",
+                crate::paths::config_dir_env_var(),
+                crate::paths::state_dir_env_var()
+            );
             0
         }
         ConfigCmd::Check => check_config(

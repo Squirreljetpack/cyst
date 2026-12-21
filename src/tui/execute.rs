@@ -6,6 +6,8 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 
 use cba::broc::tty_or_inherit;
+use matchmaker::utils::{span_to_ansi, text_to_ansi};
+use ratatui::text::Span;
 
 use crate::{
     backend::{
@@ -130,12 +132,20 @@ fn page_preview(text: &str) {
 }
 
 fn page_help() {
-    let mut text = include_str!("../../assets/help/main.txt")
-        .trim_end()
-        .to_string();
-    let binds = matchmaker::utils::text_to_ansi(&previewer::help_text());
+    let heading = GLOBAL::mm_cfg().help.heading_style();
+    let body = include_str!("../../assets/help/main.txt").trim_end();
+    // the asset opens with a one-line title
+    let (title, rest) = body.split_once('\n').unwrap_or((body, ""));
+    let mut text = span_to_ansi(&Span::styled(title, heading));
+    if !rest.is_empty() {
+        text.push('\n');
+        text.push_str(rest);
+    }
+    let binds = text_to_ansi(&previewer::help_text());
     if !binds.trim().is_empty() {
-        text.push_str("\n\nKeybindings:\n\n");
+        text.push_str("\n\n");
+        text.push_str(&span_to_ansi(&Span::styled("Binds", heading)));
+        text.push('\n');
         text.push_str(&binds);
     }
     if let Err(err) = pager::page_text(&text, true) {
@@ -146,7 +156,7 @@ fn page_help() {
 
 fn page_preview_mode(unit: UnitId, mode: PreviewMode) {
     let text = previewer::render_preview_for_pager(&unit, mode);
-    let ansi = matchmaker::utils::text_to_ansi(&text);
+    let ansi = text_to_ansi(&text);
     if ansi.trim().is_empty() {
         TOAST::notice(ToastStyle::Warning, "Nothing to page in the preview");
         return;
@@ -248,7 +258,7 @@ fn page_unit(unit: UnitId) {
         None,
         styles,
     );
-    let ansi = matchmaker::utils::text_to_ansi(&text);
+    let ansi = text_to_ansi(&text);
     if let Err(err) = pager::page_text(&ansi, true) {
         log::error!("Unit pager failed: {err}");
         TOAST::notice(ToastStyle::Error, format!("Pager failed: {err}"));

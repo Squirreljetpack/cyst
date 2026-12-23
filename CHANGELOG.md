@@ -1,3 +1,10 @@
+## [0.1.2] - 2026-12-22
+
+### 🚀 Features
+
+- `cyst config path` shows honored environment overrides
+- Help pager headings follow the configured heading style
+
 ## [0.1.1] - 2026-12-17
 
 ### 🐛 Bug Fixes

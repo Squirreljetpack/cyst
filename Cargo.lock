@@ -67,7 +67,7 @@ version = "1.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "76a5cf9d05ffa9c878c447b33b069605e890ebcd36d2761f86367873c2ecaa7f"
 dependencies = [
- "windows-sys 0.59.0",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]
@@ -78,7 +78,7 @@ checksum = "2c2d00c1b2d84cef823d89d4da02ad8ff1e76c969e029da990b40f16dc834221"
 dependencies = [
  "anstyle",
  "once_cell_polyfill",
- "windows-sys 0.59.0",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]
@@ -359,6 +359,8 @@ checksum = "e0921b3876b3a1df8a1c9f912e7f94342458022c2e84288015893d83c4d62a79"
 [[package]]
 name = "cli_boilerplate_automation"
 version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "69890e603d47202b8248d13ae40abc1c6078d8c3ea7651696bc78639f4a94dc5"
 dependencies = [
  "anstream",
  "anstyle",
@@ -653,7 +655,7 @@ dependencies = [
  "libc",
  "option-ext",
  "redox_users",
- "windows-sys 0.59.0",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]
@@ -740,7 +742,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1235,7 +1237,7 @@ dependencies = [
 
 [[package]]
 name = "matchmaker-cyst"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "ansi-to-tui",
  "anyhow",
@@ -1270,7 +1272,9 @@ dependencies = [
 
 [[package]]
 name = "matchmaker-lib"
-version = "0.3.1"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0f4d41228c9df3b40f13e26bb15743e618bfdd527790e9297b2f63b3ff99f32f"
 dependencies = [
  "ansi-to-tui",
  "anyhow",
@@ -1307,6 +1311,8 @@ dependencies = [
 [[package]]
 name = "matchmaker-minus"
 version = "5.7.205"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ef70447797ad19c6e787140f9414622d2011ccac388568003bba39a787f08d73"
 dependencies = [
  "crossbeam-channel",
  "crossterm 0.29.0",
@@ -1319,6 +1325,8 @@ dependencies = [
 [[package]]
 name = "matchmaker-nucleo"
 version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "04a718b2cdb24622c839d8db7c6e79f57e90e791c19392340d89b53761dfae42"
 dependencies = [
  "log",
  "memchr",
@@ -1330,6 +1338,8 @@ dependencies = [
 [[package]]
 name = "matchmaker-partial"
 version = "0.2.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a1daa2707173ab380da11fc44547e4b53558110679ce450e9e42572b8234b909"
 dependencies = [
  "serde",
  "thiserror 2.0.21",
@@ -1338,6 +1348,8 @@ dependencies = [
 [[package]]
 name = "matchmaker-partial-macros"
 version = "0.3.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "df77baad32e9fc10576825b6882a767b1a8996d3c4886b258092bace09cfb0bd"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2007,7 +2019,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2271,10 +2283,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.4",
  "once_cell",
  "rustix 1.1.6",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3012,7 +3024,3 @@ dependencies = [
  "syn 3.0.10",
  "winnow",
 ]
-
-[[patch.unused]]
-name = "matchmaker-mlua-bindings"
-version = "0.2.7"

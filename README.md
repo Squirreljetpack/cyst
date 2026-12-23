@@ -14,6 +14,12 @@ Get the binary with the install script (or choose one of the options below)
 curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Squirreljetpack/cyst/main/install.sh | sh
 ```
 
+##### AUR
+
+```sh
+yay -S cyst-bin
+```
+
 ##### npm
 
 ```sh

@@ -1,22 +1,23 @@
 //! In-process async preview pane for the unit-centric views (`unit`, `status`,
 //! `logs`, `deps`, `props`, and help).
 //!
-//! Every view renders through `Override::Text`. Every refresh bumps a
-//! generation counter so stale async work never overwrites newer content.
-//! Logs render a snapshot of the unit journal; the fullscreen pager streams
-//! live output directly from `journalctl`.
+//! Static views render through `Override::Text`; streaming logs accumulate in a
+//! `PreviewBuffer` with a negative (tail) line limit. Every refresh bumps the
+//! buffer's generation counter so stale async work never overwrites newer
+//! content. The fullscreen pager streams live output directly from `journalctl`.
 
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::process::Stdio;
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
 
 use ansi_to_tui::IntoText;
-use arc_swap::ArcSwap;
 use matchmaker::{
     binds::display_help,
     event::EventSender,
-    message::Event,
-    preview::{AppendOnly, Override, Preview},
+    preview::{Override, Preview, PreviewBuffer},
     render::MMState,
     utils::text::scrub_text_styles,
 };
@@ -45,6 +46,10 @@ use crate::{
 };
 
 type CystState<'a> = MMState<'a, UnitItem, ()>;
+
+const FOLLOW_DEBOUNCE: Duration = Duration::from_millis(50);
+const MIN_LOG_RING: usize = 500;
+const MAX_LOG_RING: usize = 5000;
 
 /// Build a journal query for one source from the live log settings.
 pub fn current_journal_query(unit: &UnitId, source: JournalSourceMode) -> JournalQuery {
@@ -187,6 +192,23 @@ fn ansi_text(input: &str) -> Text<'static> {
     };
     scrub_text_styles(&mut text);
     text
+}
+
+fn log_ring_capacity(query_lines: usize) -> usize {
+    if query_lines > 0 {
+        query_lines.clamp(MIN_LOG_RING, MAX_LOG_RING)
+    } else {
+        MAX_LOG_RING
+    }
+}
+
+fn ansi_line(raw: &str) -> Line<'static> {
+    let mut text = ansi_text(raw);
+    if text.lines.is_empty() {
+        Line::default()
+    } else {
+        text.lines.remove(0)
+    }
 }
 
 fn format_timestamp_or_raw(raw: &str, is_remote: bool) -> String {
@@ -551,16 +573,52 @@ pub fn render_preview_for_pager(unit: &UnitId, mode: PreviewMode) -> Text<'stati
 }
 
 struct PreviewerInner {
-    lines: AppendOnly<Line<'static>>,
-    last_line: Arc<ArcSwap<Option<Line<'static>>>>,
-    content: Arc<Mutex<Override>>,
-    generation: Arc<AtomicU64>,
-    event_tx: EventSender,
+    buffer: PreviewBuffer,
+    task: Mutex<Option<tokio::task::AbortHandle>>,
+}
+
+impl PreviewerInner {
+    fn abort_task(&self) {
+        let abort = match self.task.lock() {
+            Ok(mut guard) => guard.take(),
+            Err(_) => None,
+        };
+        if let Some(abort) = abort {
+            abort.abort();
+        }
+    }
+
+    fn set_task(&self, buffer: &PreviewBuffer, abort: tokio::task::AbortHandle) {
+        let mut guard = match self.task.lock() {
+            Ok(guard) => guard,
+            Err(_) => {
+                abort.abort();
+                return;
+            }
+        };
+        if !buffer.is_current() {
+            drop(guard);
+            abort.abort();
+            return;
+        }
+        let old = guard.replace(abort);
+        drop(guard);
+        if let Some(old) = old {
+            old.abort();
+        }
+    }
 }
 
 impl Drop for PreviewerInner {
     fn drop(&mut self) {
-        self.generation.fetch_add(1, Ordering::SeqCst);
+        self.abort_task();
+        self.buffer.bump_generation();
+    }
+}
+
+fn publish_text(buffer: &PreviewBuffer, text: Text<'static>) {
+    if buffer.set_text(text) {
+        buffer.finish();
     }
 }
 
@@ -574,92 +632,61 @@ impl Previewer {
     pub fn new(event_tx: EventSender) -> Self {
         Self {
             inner: Arc::new(PreviewerInner {
-                lines: AppendOnly::new(),
-                last_line: Arc::new(ArcSwap::from_pointee(None)),
-                content: Arc::new(Mutex::new(Override::None)),
-                generation: Arc::new(AtomicU64::new(0)),
-                event_tx,
+                buffer: PreviewBuffer::new().with_event_sender(event_tx),
+                task: Mutex::new(None),
             }),
         }
     }
 
     /// The widget to attach via `PickOptions::preview`.
     pub fn view(&self) -> Preview {
-        Preview::new(
-            self.inner.lines.clone(),
-            self.inner.last_line.clone(),
-            self.inner.content.clone(),
-            Arc::new(std::sync::atomic::AtomicUsize::new(0)),
-        )
+        self.inner.buffer.view()
     }
 
     pub fn shutdown(&self) {
-        self.inner.generation.fetch_add(1, Ordering::SeqCst);
+        self.inner.abort_task();
+        self.inner.buffer.bump_generation();
     }
 
     /// Snapshot of the currently rendered preview content, if any.
     pub fn current_text(&self) -> Option<Text<'static>> {
-        self.inner
-            .content
-            .lock()
-            .ok()
-            .and_then(|guard| match &*guard {
-                Override::Text(text) => Some(text.clone()),
-                _ => None,
-            })
+        let view = self.inner.buffer.view();
+        (!view.is_empty()).then(|| view.snapshot())
     }
 
-    fn bump(&self) -> u64 {
-        self.inner.generation.fetch_add(1, Ordering::SeqCst) + 1
+    fn begin(&self) -> PreviewBuffer {
+        self.inner.abort_task();
+        self.inner.buffer.begin()
     }
 
-    fn is_current(&self, generation: u64) -> bool {
-        self.inner.generation.load(Ordering::SeqCst) == generation
+    fn set_active_task(&self, buffer: &PreviewBuffer, abort: tokio::task::AbortHandle) {
+        self.inner.set_task(buffer, abort);
     }
 
     fn notify(&self) {
-        let _ = self.inner.event_tx.send(Event::PreviewFinished);
-    }
-
-    fn apply_text(&self, generation: u64, text: Text<'static>) {
-        if !self.is_current(generation) {
-            return;
-        }
-        if let Ok(mut guard) = self.inner.content.lock() {
-            *guard = Override::Text(text);
-        }
-        self.notify();
+        self.inner.buffer.finish();
     }
 
     /// Show fixed text (help) immediately, replacing the current preview.
     pub fn show_text(&self, text: Text<'static>) {
-        let _ = self.bump();
-        self.inner.lines.clear();
-        self.inner.last_line.store(Arc::new(None::<Line<'static>>));
-        if let Ok(mut guard) = self.inner.content.lock() {
-            *guard = Override::Text(text);
-        }
+        let _ = self.begin();
+        self.inner.buffer.reset(Override::Text(text));
         self.notify();
     }
 
     fn clear_content(&self) {
-        self.inner.lines.clear();
-        self.inner.last_line.store(Arc::new(None::<Line<'static>>));
-        if let Ok(mut guard) = self.inner.content.lock() {
-            *guard = Override::None;
-        }
+        self.inner.buffer.set_limit(0);
+        self.inner.buffer.reset(Override::None);
     }
 
     fn show_loading(&self, message: &str) {
-        if let Ok(mut guard) = self.inner.content.lock() {
-            *guard = Override::Text(loading_text(message));
-        }
+        self.inner.buffer.set_text(loading_text(message));
         self.notify();
     }
 
     /// Refresh the preview for the currently selected unit and view mode.
     pub fn refresh(&self, state: &mut CystState<'_>) {
-        let generation = self.bump();
+        let session = self.begin();
         self.clear_content();
 
         let Some(id) = state.current_raw().map(|item| item.id.clone()) else {
@@ -686,71 +713,72 @@ impl Previewer {
                 }
                 self.show_loading("Loading unit file…");
                 let banner = template_banner(&record);
-                self.spawn_unit(generation, record, banner, styles);
+                self.spawn_unit(session, record, banner, styles);
             }
             PreviewMode::Status => {
                 if let Some(preview) = state.preview_ui.as_mut() {
                     preview.config.frame.title = "status".to_string();
                 }
                 self.show_loading("Loading status…");
-                self.spawn_status(generation, id);
+                self.spawn_status(session, id);
             }
             PreviewMode::Logs => {
                 if let Some(preview) = state.preview_ui.as_mut() {
                     preview.config.frame.title = "logs".to_string();
                 }
                 self.show_loading("Loading logs…");
-                self.spawn_logs(generation, id);
+                self.spawn_logs(session, id);
             }
             PreviewMode::Deps => {
                 if let Some(preview) = state.preview_ui.as_mut() {
                     preview.config.frame.title = "deps".to_string();
                 }
                 self.show_loading("Loading dependencies…");
-                self.spawn_deps(generation, record, styles);
+                self.spawn_deps(session, record, styles);
             }
             PreviewMode::Props => {
                 if let Some(preview) = state.preview_ui.as_mut() {
                     preview.config.frame.title = "props".to_string();
                 }
                 self.show_loading("Loading properties…");
-                self.spawn_props(generation, record, styles, is_remote);
+                self.spawn_props(session, record, styles, is_remote);
             }
         }
     }
 
-    fn spawn_status(&self, generation: u64, unit: UnitId) {
-        let this = self.clone();
+    fn spawn_status(&self, buffer: PreviewBuffer, unit: UnitId) {
         let backend = GLOBAL::backend();
         let Ok(handle) = tokio::runtime::Handle::try_current() else {
-            this.apply_text(generation, error_text("No async runtime for preview"));
+            publish_text(&buffer, error_text("No async runtime for preview"));
             return;
         };
-        handle.spawn(async move {
+        let task_buf = buffer.clone();
+        let join = handle.spawn(async move {
             let result =
                 tokio::task::spawn_blocking(move || render_status_preview(backend, &unit)).await;
             let text = match result {
                 Ok(text) => text,
                 Err(err) => error_text(format!("Status task failed: {err}")),
             };
-            this.apply_text(generation, text);
+            publish_text(&task_buf, text);
         });
+        self.set_active_task(&buffer, join.abort_handle());
     }
 
     fn spawn_unit(
         &self,
-        generation: u64,
+        buffer: PreviewBuffer,
         record: UnitRecord,
         template_banner: Option<String>,
         styles: StyleConfig,
     ) {
-        let this = self.clone();
         let backend = GLOBAL::backend();
         let Ok(handle) = tokio::runtime::Handle::try_current() else {
-            this.apply_text(generation, error_text("No async runtime for preview"));
+            publish_text(&buffer, error_text("No async runtime for preview"));
             return;
         };
-        handle.spawn(async move {
+        let task_buf = buffer.clone();
+        let join = handle.spawn(async move {
             let result = tokio::task::spawn_blocking(move || {
                 render_unit_preview(backend, &record, template_banner.as_deref(), &styles)
             })
@@ -759,18 +787,19 @@ impl Previewer {
                 Ok(text) => text,
                 Err(err) => error_text(format!("Unit preview task failed: {err}")),
             };
-            this.apply_text(generation, text);
+            publish_text(&task_buf, text);
         });
+        self.set_active_task(&buffer, join.abort_handle());
     }
 
-    fn spawn_deps(&self, generation: u64, record: UnitRecord, styles: StyleConfig) {
-        let this = self.clone();
+    fn spawn_deps(&self, buffer: PreviewBuffer, record: UnitRecord, styles: StyleConfig) {
         let backend = GLOBAL::backend();
         let Ok(handle) = tokio::runtime::Handle::try_current() else {
-            this.apply_text(generation, error_text("No async runtime for preview"));
+            publish_text(&buffer, error_text("No async runtime for preview"));
             return;
         };
-        handle.spawn(async move {
+        let task_buf = buffer.clone();
+        let join = handle.spawn(async move {
             let result =
                 tokio::task::spawn_blocking(move || render_deps_preview(backend, &record, &styles))
                     .await;
@@ -778,24 +807,25 @@ impl Previewer {
                 Ok(text) => text,
                 Err(err) => error_text(format!("Dependencies task failed: {err}")),
             };
-            this.apply_text(generation, text);
+            publish_text(&task_buf, text);
         });
+        self.set_active_task(&buffer, join.abort_handle());
     }
 
     fn spawn_props(
         &self,
-        generation: u64,
+        buffer: PreviewBuffer,
         record: UnitRecord,
         styles: StyleConfig,
         is_remote: bool,
     ) {
-        let this = self.clone();
         let backend = GLOBAL::backend();
         let Ok(handle) = tokio::runtime::Handle::try_current() else {
-            this.apply_text(generation, error_text("No async runtime for preview"));
+            publish_text(&buffer, error_text("No async runtime for preview"));
             return;
         };
-        handle.spawn(async move {
+        let task_buf = buffer.clone();
+        let join = handle.spawn(async move {
             let result = tokio::task::spawn_blocking(move || {
                 render_props_preview(backend, &record, &styles, is_remote)
             })
@@ -804,45 +834,124 @@ impl Previewer {
                 Ok(text) => text,
                 Err(err) => error_text(format!("Properties task failed: {err}")),
             };
-            this.apply_text(generation, text);
+            publish_text(&task_buf, text);
         });
+        self.set_active_task(&buffer, join.abort_handle());
     }
 
-    fn spawn_logs(&self, generation: u64, unit: UnitId) {
-        let this = self.clone();
+    fn spawn_logs(&self, buffer: PreviewBuffer, unit: UnitId) {
         let backend = GLOBAL::backend();
         let query = current_journal_query(&unit, JournalSourceMode::Unit);
+        let follow = VIEW::journal_order() == LogOrder::Follow;
         let reverse = VIEW::journal_order() == LogOrder::Newest;
-        let args = journal::journal_pager_args(&query, false, reverse);
+        let args = journal::journal_pager_args(&query, follow, reverse);
+        let cap = log_ring_capacity(query.lines);
         let systemd_colors = VIEW::journal_color();
         let Ok(handle) = tokio::runtime::Handle::try_current() else {
-            this.apply_text(generation, error_text("No async runtime for preview"));
+            publish_text(&buffer, error_text("No async runtime for preview"));
             return;
         };
-        handle.spawn(async move {
-            let output = journal::journal_tokio_command(backend, &args, systemd_colors)
-                .output()
-                .await;
-            let text = match output {
-                Ok(output) => {
-                    let stdout = String::from_utf8_lossy(&output.stdout);
-                    if !output.status.success() && stdout.trim().is_empty() {
-                        let stderr = String::from_utf8_lossy(&output.stderr);
-                        let diagnostic = journal::parse_journalctl_error(stderr.trim());
-                        error_text(diagnostic.message_for(backend.remote_host()))
-                    } else if stdout.trim().is_empty() {
-                        let diagnostic = journal::diagnose_missing_logs(backend, &unit).await;
-                        Text::from(Line::from(Span::styled(
-                            diagnostic.message_for(backend.remote_host()),
-                            crate::tui::styles().preview.muted,
-                        )))
-                    } else {
-                        ansi_text(&stdout)
-                    }
+        self.inner.buffer.set_limit(-(cap as isize));
+        let task_buf = buffer.clone();
+        let join = handle.spawn(async move {
+            if follow {
+                tokio::time::sleep(FOLLOW_DEBOUNCE).await;
+            }
+            if !task_buf.is_current() {
+                return;
+            }
+
+            let mut command = journal::journal_tokio_command(backend, &args, systemd_colors);
+            command
+                .stdin(Stdio::null())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped())
+                .kill_on_drop(true);
+            let mut child = match command.spawn() {
+                Ok(child) => child,
+                Err(err) => {
+                    publish_text(&task_buf, error_text(format!("Failed to load logs: {err}")));
+                    return;
                 }
-                Err(err) => error_text(format!("Failed to load logs: {err}")),
             };
-            this.apply_text(generation, text);
+            let stdout = child.stdout.take();
+            let stderr = child.stderr.take();
+
+            let mut raw: Vec<u8> = Vec::new();
+            let (stream_result, stderr_bytes, status_result) = {
+                let stream_fut = async {
+                    let Some(stdout) = stdout else {
+                        return Ok::<bool, std::io::Error>(false);
+                    };
+                    let mut reader = BufReader::new(stdout);
+                    let mut saw_visible = false;
+                    let mut started = false;
+                    loop {
+                        let n = reader.read_until(b'\n', &mut raw).await?;
+                        if n == 0 {
+                            break;
+                        }
+                        let (visible, line) = {
+                            let raw_line = String::from_utf8_lossy(&raw);
+                            let trimmed = raw_line.trim_end_matches(['\r', '\n']);
+                            (!trimmed.trim().is_empty(), ansi_line(trimmed))
+                        };
+                        raw.clear();
+                        saw_visible |= visible;
+                        if !started {
+                            if !task_buf.reset(Override::None) {
+                                return Ok(false);
+                            }
+                            started = true;
+                        }
+                        if !task_buf.push_line(line) {
+                            return Ok(false);
+                        }
+                        task_buf.notify();
+                    }
+                    Ok(saw_visible)
+                };
+                let stderr_fut = async {
+                    let mut buf = Vec::new();
+                    if let Some(mut stderr) = stderr {
+                        let _ = stderr.read_to_end(&mut buf).await;
+                    }
+                    buf
+                };
+                tokio::join!(stream_fut, stderr_fut, child.wait())
+            };
+
+            if !task_buf.is_current() {
+                return;
+            }
+
+            let final_override = match stream_result {
+                Err(err) => Some(error_text(format!("Failed to load logs: {err}"))),
+                Ok(saw_visible) => match status_result {
+                    Err(err) => Some(error_text(format!("Failed to load logs: {err}"))),
+                    Ok(status) => {
+                        if !status.success() && !saw_visible {
+                            let stderr = String::from_utf8_lossy(&stderr_bytes);
+                            let diagnostic = journal::parse_journalctl_error(stderr.trim());
+                            Some(error_text(diagnostic.message_for(backend.remote_host())))
+                        } else if !saw_visible {
+                            let diagnostic = journal::diagnose_missing_logs(backend, &unit).await;
+                            Some(Text::from(Line::from(Span::styled(
+                                diagnostic.message_for(backend.remote_host()),
+                                crate::tui::styles().preview.muted,
+                            ))))
+                        } else {
+                            None
+                        }
+                    }
+                },
+            };
+            if let Some(text) = final_override {
+                publish_text(&task_buf, text);
+            } else {
+                task_buf.finish();
+            }
         });
+        self.set_active_task(&buffer, join.abort_handle());
     }
 }

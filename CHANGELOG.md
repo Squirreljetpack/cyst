@@ -1,3 +1,14 @@
+## [0.2.0] - 2026-12-24
+
+### 🚀 Features
+
+- Add nix flake with package and devshell
+- Improved previewer performance using new matchmaker previewer api
+
+### 🧪 Testing
+
+- Simplify TUI smoke test
+
 ## [0.1.2] - 2026-12-22
 
 ### 🚀 Features

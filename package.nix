@@ -22,12 +22,6 @@ in craneLib.buildPackage {
     name = "${pname}-source";
   };
 
-  # `-- ` required to pass arg as value
-  cargoTestExtraArgs = "-- " + (lib.concatStringsSep " " [
-    # tries to render the TUI and fails
-    "--skip=tui_smoke_renders_units_footer_and_exits_cleanly"
-  ]);
-
   meta = {
     inherit (cargoToml.package) description homepage;
     downloadPage = repository;

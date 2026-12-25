@@ -686,6 +686,9 @@ impl Previewer {
 
     /// Refresh the preview for the currently selected unit and view mode.
     pub fn refresh(&self, state: &mut CystState<'_>) {
+        if !state.preview_visible() {
+            return;
+        }
         let session = self.begin();
         self.clear_content();
 

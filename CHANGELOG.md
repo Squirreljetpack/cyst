@@ -1,3 +1,9 @@
+## [0.2.1] - 2026-12-25
+
+### 🐛 Bug Fixes
+
+- Update `matchmaker-lib` to `0.3.4`
+
 ## [0.2.0] - 2026-12-24
 
 ### 🚀 Features

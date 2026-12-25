@@ -1238,7 +1238,7 @@ dependencies = [
 
 [[package]]
 name = "matchmaker-cyst"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "ansi-to-tui",
  "anyhow",
@@ -1273,9 +1273,9 @@ dependencies = [
 
 [[package]]
 name = "matchmaker-lib"
-version = "0.3.3"
+version = "0.3.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6e0065ded2b1acfc7827746d303756357517472f7ea1354b883f3e3cb9a8f197"
+checksum = "9a3d10956d43aa4bed0584e1e43cd8a1250ca3785cba1ef75be777139da1d292"
 dependencies = [
  "ansi-to-tui",
  "anyhow",

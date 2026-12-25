@@ -1,3 +1,9 @@
+## [0.2.3] - 2026-12-25
+
+### 🐛 Bug Fixes
+
+- Restore registry sources in Cargo.lock
+
 ## [0.2.2] - 2026-12-25
 
 ### 🐛 Bug Fixes

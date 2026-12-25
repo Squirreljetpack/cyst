@@ -8,7 +8,7 @@ pub mod remote;
 use std::{
     ffi::OsString,
     io::{Write, stdout},
-    path::{Path, PathBuf},
+    path::{Path},
 };
 
 use clap::{CommandFactory, FromArgMatches};

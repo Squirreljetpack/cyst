@@ -1,6 +1,6 @@
 [package]
 name = "matchmaker-cyst"
-version = "0.2.2"
+version = "0.2.3"
 edition = "2024"
 resolver = "3"
 description = "Systemd TUI and CLI built on matchmaker"
